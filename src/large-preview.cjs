@@ -20,8 +20,10 @@ const {
 
 const VIEW_TYPE = "Markdown-PMP.largePreview";
 const LARGE_CHARACTERS = 256_000;
+const LARGE_LINES = 4_000;
 const isLargeDocument = (doc) =>
-  doc.languageId === "markdown" && doc.getText().length >= LARGE_CHARACTERS;
+  doc.languageId === "markdown" &&
+  (doc.lineCount >= LARGE_LINES || doc.getText().length >= LARGE_CHARACTERS);
 
 function createLargePreview(
   context,
@@ -41,7 +43,7 @@ function createLargePreview(
     if (doc.languageId !== "markdown") return false;
     const config = getSettings(vscode);
     return (
-      config.get("preview.usePmpForAllFiles", false) ||
+      config.get("preview.usePmpForAllFiles", true) ||
       (config.get("largePreview.enabled", true) && isLargeDocument(doc))
     );
   };
@@ -94,7 +96,7 @@ function createLargePreview(
       <script nonce="${nonce}" src="${url("preview-keyboard.js")}" defer></script><script nonce="${nonce}" src="${url("preview-locate.js")}" defer></script><script nonce="${nonce}" src="${url("large-preview.js")}" defer></script></head><body data-pmp-suppress-alt-menus="${suppressAltMenus()}">
       <span id="pmp-theme-marker" hidden></span><nav id="pmp-tools"><button id="pmp-headings" type="button">${escapeHtml(t("Headings"))}</button><button id="pmp-show-find" type="button">${escapeHtml(t("Find"))}</button></nav>
       <div id="pmp-find" role="search" hidden><input id="pmp-query" aria-label="${escapeHtml(t("Find in document"))}" placeholder="${escapeHtml(t("Find in document"))}"><span id="pmp-count" aria-live="polite"></span><button id="pmp-find-previous" title="${escapeHtml(t("Previous match"))}" aria-label="${escapeHtml(t("Previous match"))}">↑</button><button id="pmp-find-next" title="${escapeHtml(t("Next match"))}" aria-label="${escapeHtml(t("Next match"))}">↓</button><button id="pmp-find-close" title="${escapeHtml(t("Close"))}" aria-label="${escapeHtml(t("Close"))}">×</button></div>
-      <main id="pmp-content" class="markdown-body" tabindex="-1" aria-label="${escapeHtml(t("Markdown preview"))}"></main><div id="pmp-message" role="status">${escapeHtml(t("Preparing preview..."))}</div></body></html>`;
+      <main id="pmp-content" class="markdown-body" tabindex="-1" aria-label="${escapeHtml(t("Markdown preview"))}"></main><div id="pmp-message" role="status">${escapeHtml(t("Preparing preview..."))}</div><div id="pmp-loading" role="status" hidden>${escapeHtml(t("Loading preview content..."))}</div></body></html>`;
   }
   function modelMessage(state, line) {
     const model = state.model;

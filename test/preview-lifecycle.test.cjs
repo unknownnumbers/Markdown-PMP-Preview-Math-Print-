@@ -12,6 +12,7 @@ const event = () => disposable;
 
 function fixture({
   characters = 256_001,
+  lines = 100,
   pmpSettings = {},
   nativeSettings = {},
 } = {}) {
@@ -25,7 +26,7 @@ function fixture({
     uri: uri("/article.md"),
     fileName: "/article.md",
     languageId: "markdown",
-    lineCount: 100,
+    lineCount: lines,
     version: 1,
     isDirty: true,
     getText: () => "A".repeat(characters),
@@ -374,7 +375,10 @@ test("Native custom-preview toggle uses the active tab even if activeTextEditor 
 test("PMP forward search uses the cursor, preserves source focus, queues the initial locate and reuses only the right column", async () => {
   const f = fixture({
     characters: 100,
-    pmpSettings: { "largePreview.enabled": false },
+    pmpSettings: {
+      "largePreview.enabled": false,
+      "preview.usePmpForAllFiles": false,
+    },
   });
   assert.equal(f.preview.shouldUsePmp(f.doc), false);
   await f.preview.forwardSearch();
@@ -455,22 +459,32 @@ test("Forward search sends the default rectangle indicator or the selected circl
   }
 });
 
-test("Small files keep native preview by default and use PMP with a filename-only title when all-files mode is enabled", async () => {
+test("Small files use PMP with a filename-only title unless all-files mode is turned off", async () => {
   const pmpSettings = { "largePreview.enabled": false };
   const f = fixture({ characters: 100, pmpSettings });
   await f.preview.toggle();
-  assert.deepEqual(f.calls, [["markdown.togglePreview"]]);
-  assert.equal(f.preview.previews.length, 0);
-  pmpSettings["preview.usePmpForAllFiles"] = true;
-  await f.preview.toggle();
-  assert.deepEqual(f.calls.at(-1), [
-    "reopenActiveEditorWith",
-    "Markdown-PMP.largePreview",
+  assert.deepEqual(f.calls, [
+    ["reopenActiveEditorWith", "Markdown-PMP.largePreview"],
   ]);
   assert.equal(f.preview.previews[0].panel.title, "article.md");
   await f.preview.toggle();
   assert.equal(f.doc.isDirty, true);
   pmpSettings["preview.usePmpForAllFiles"] = false;
+  await f.preview.toggle();
+  assert.deepEqual(f.calls.at(-1), ["markdown.togglePreview"]);
+  f.preview.dispose();
+});
+
+test("A document with thousands of short lines still uses continuous preview in automatic mode", async () => {
+  const pmpSettings = { "preview.usePmpForAllFiles": false };
+  const f = fixture({ characters: 213_334, lines: 9_410, pmpSettings });
+  await f.preview.toggle();
+  assert.deepEqual(f.calls, [
+    ["reopenActiveEditorWith", "Markdown-PMP.largePreview"],
+  ]);
+  assert.equal(f.preview.previews[0].panel.title, "Long Preview-article.md");
+  await f.preview.toggle();
+  pmpSettings["largePreview.enabled"] = false;
   await f.preview.toggle();
   assert.deepEqual(f.calls.at(-1), ["markdown.togglePreview"]);
   f.preview.dispose();

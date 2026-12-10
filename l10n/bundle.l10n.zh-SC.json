@@ -8,6 +8,7 @@
   "Close": "关闭",
   "Markdown preview": "Markdown 预览",
   "Preparing preview...": "正在准备预览...",
+  "Loading preview content...": "正在加载预览内容...",
   "Could not prepare preview: {0}": "无法准备预览: {0}",
   "Go to heading": "跳转到标题",
   "Line {0}": "第 {0} 行",

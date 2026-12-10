@@ -9,6 +9,7 @@
   const findInput = document.getElementById("pmp-query");
   const count = document.getElementById("pmp-count");
   const messageBox = document.getElementById("pmp-message");
+  const loading = document.getElementById("pmp-loading");
   let model,
     revision,
     sections = [],
@@ -53,6 +54,7 @@
       entries.some((entry) => mounted.has(Number(entry.target.dataset.chunk)))
     ) {
       preserve(() => measure());
+      updateWindow();
       schedule();
     }
   });
@@ -70,23 +72,25 @@
     }
     return Math.min(lo, heights.length - 1);
   }
-  function estimate(chunk) {
+  function heightEstimator() {
     const style = getComputedStyle(content),
       font = parseFloat(style.fontSize),
       lineHeight = parseFloat(style.lineHeight) || font * 1.6;
     const ems = Math.max(8, content.clientWidth / font - 3);
-    if (!chunk.runs.length)
-      return Math.max(lineHeight, (chunk.units / ems) * lineHeight);
-    return Math.max(
-      lineHeight,
-      chunk.runs.reduce(
-        (sum, [units, kind]) =>
-          sum +
-          Math.max(1, Math.ceil(units / ems)) * lineHeight +
-          (kind === "li" ? 0 : kind === "tr" ? 18 : 16),
-        0,
-      ),
-    );
+    return (chunk) => {
+      if (!chunk.runs.length)
+        return Math.max(lineHeight, (chunk.units / ems) * lineHeight);
+      return Math.max(
+        lineHeight,
+        chunk.runs.reduce(
+          (sum, [units, kind]) =>
+            sum +
+            Math.max(1, Math.ceil(units / ems)) * lineHeight +
+            (kind === "li" ? 0 : kind === "tr" ? 18 : 16),
+          0,
+        ),
+      );
+    };
   }
   function refreshGeometry() {
     if (!geometryDirty) return;
@@ -112,6 +116,8 @@
     geometryDirty = false;
   }
   function currentAnchor() {
+    const chunk = chunkAtY(scrollY - contentTop);
+    if (!mounted.has(chunk)) return undefined;
     refreshGeometry();
     let lo = 0,
       hi = geometry.length;
@@ -125,8 +131,7 @@
     if (
       anchor &&
       anchor.top + anchor.height < scrollY &&
-      Number(anchor.element.closest(".pmp-chunk").dataset.chunk) !==
-        chunkAtY(scrollY - contentTop)
+      Number(anchor.element.closest(".pmp-chunk").dataset.chunk) !== chunk
     )
       return undefined;
     return anchor
@@ -161,18 +166,33 @@
     ignoredY = scrollY;
   }
   function preserve(change) {
+    const y = scrollY;
+    const atBottom =
+      y > 0 && y + innerHeight >= document.scrollingElement.scrollHeight - 1;
     const anchor = currentAnchor();
-    const chunk = heights.length ? chunkAtY(scrollY - contentTop) : 0;
-    const oldTop = prefix[chunk] || 0;
+    const chunk = chunkAtY(y - contentTop);
+    const oldHeight = heights[chunk];
+    const offset = y - contentTop - prefix[chunk];
     change();
     geometryDirty = true;
     if (seek) return;
-    if (anchor?.element.isConnected) {
-      const top = anchor.element.getBoundingClientRect().top;
-      if (Math.abs(top - anchor.screen) > 0.5)
-        moveTo(scrollY + top - anchor.screen);
-    } else if (Math.abs((prefix[chunk] || 0) - oldTop) > 0.5)
-      moveTo(scrollY + prefix[chunk] - oldTop);
+    let target;
+    if (atBottom) target = document.scrollingElement.scrollHeight - innerHeight;
+    else if (anchor?.element.isConnected)
+      target =
+        scrollY + anchor.element.getBoundingClientRect().top - anchor.screen;
+    else if (oldHeight) {
+      // Keep the same part of a placeholder in view when its real height arrives.
+      const inside = Math.max(0, Math.min(oldHeight, offset));
+      target =
+        contentTop +
+        prefix[chunk] +
+        (inside / oldHeight) * heights[chunk] +
+        offset -
+        inside;
+    }
+    if (target !== undefined && Math.abs(target - scrollY) > 0.5)
+      moveTo(target);
   }
   function measure() {
     let changed = false;
@@ -203,8 +223,9 @@
   function updateWindow() {
     if (!model) return;
     const overscan = Math.max(900, innerHeight * 1.5);
-    const first = chunkAtY(scrollY - contentTop - overscan);
-    const last = chunkAtY(scrollY - contentTop + innerHeight + overscan);
+    const top = scrollY - contentTop;
+    const first = chunkAtY(top - overscan);
+    const last = chunkAtY(top + innerHeight + overscan);
     wanted = new Set();
     for (let i = Math.max(0, first); i <= last; i++) wanted.add(i);
     if (seek)
@@ -235,6 +256,14 @@
         missing.push(index);
       }
     if (missing.length) post("chunks", { indices: missing });
+    const visibleEnd = chunkAtY(top + Math.max(0, innerHeight - 1));
+    let visibleReady = true;
+    for (let i = Math.max(0, chunkAtY(top)); i <= visibleEnd; i++)
+      if (!mounted.has(i)) {
+        visibleReady = false;
+        break;
+      }
+    loading.hidden = !messageBox.hidden || visibleReady;
   }
   function tableLayout(section) {
     for (const table of section.querySelectorAll("table[data-pmp-table]")) {
@@ -469,9 +498,8 @@
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = undefined;
-      if (!model) return;
-      updateWindow();
-      if (seek) return;
+      if (!model || seek || !mounted.has(chunkAtY(scrollY - contentTop)))
+        return;
       const line = currentLine();
       vscode.setState({ line });
       if (ignoredY !== undefined && Math.abs(scrollY - ignoredY) < 1) return;
@@ -495,14 +523,13 @@
       );
     try {
       await fontsLoading;
-      const line = currentLine(),
-        chunk = chunkAtY(scrollY - contentTop);
-      document.documentElement.classList.add("pmp-fonts-ready");
-      tableWidths.clear();
-      for (const i of mounted) tableLayout(sections[i]);
-      geometryDirty = true;
-      measure();
-      revealLine(line, chunk);
+      preserve(() => {
+        document.documentElement.classList.add("pmp-fonts-ready");
+        tableWidths.clear();
+        for (const i of mounted) tableLayout(sections[i]);
+        measure();
+      });
+      updateWindow();
       reportPaint("fonts");
     } catch (error) {
       console.error("[Markdown PMP] Could not load preview fonts.", error);
@@ -547,7 +574,7 @@
     content.replaceChildren();
     contentTop = content.getBoundingClientRect().top + scrollY;
     viewportWidth = content.clientWidth;
-    heights = model.chunks.map(estimate);
+    heights = model.chunks.map(heightEstimator());
     rebuildPrefix();
     const fragment = document.createDocumentFragment();
     sections = model.chunks.map((_, index) => {
@@ -588,6 +615,7 @@
     if (data.type === "error") {
       messageBox.textContent = data.message;
       messageBox.hidden = false;
+      loading.hidden = true;
       return;
     }
     if (data.revision !== revision) return;
@@ -631,6 +659,7 @@
       });
       finishSeek();
       highlightResult();
+      updateWindow();
       if (!completingSeek) ignoredY = undefined;
       if (!reportedContent && mounted.size) {
         reportedContent = true;
@@ -639,7 +668,18 @@
       schedule();
     }
   });
-  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (ignoredY === undefined || Math.abs(scrollY - ignoredY) >= 1) {
+        seek = undefined;
+        pendingLocate = undefined;
+      }
+      updateWindow();
+      schedule();
+    },
+    { passive: true },
+  );
   window.addEventListener(
     "wheel",
     () => {
@@ -653,20 +693,21 @@
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       if (!model || viewportWidth === content.clientWidth) return;
-      const line = currentLine(),
-        chunk = chunkAtY(scrollY - contentTop);
       viewportWidth = content.clientWidth;
-      tableWidths.clear();
-      heights = model.chunks.map((data, i) =>
-        mounted.has(i) ? heights[i] : estimate(data),
-      );
-      sections.forEach((section, i) => {
-        if (!mounted.has(i)) section.style.height = `${heights[i]}px`;
+      preserve(() => {
+        tableWidths.clear();
+        const estimate = heightEstimator();
+        heights = model.chunks.map((data, i) =>
+          mounted.has(i) ? heights[i] : estimate(data),
+        );
+        sections.forEach((section, i) => {
+          if (!mounted.has(i)) section.style.height = `${heights[i]}px`;
+        });
+        for (const i of mounted) tableLayout(sections[i]);
+        rebuildPrefix();
+        measure();
       });
-      for (const i of mounted) tableLayout(sections[i]);
-      rebuildPrefix();
-      measure();
-      revealLine(line, chunk);
+      updateWindow();
     }, 100);
   });
   document.getElementById("pmp-show-find").addEventListener("click", showFind);

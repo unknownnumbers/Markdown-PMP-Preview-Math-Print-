@@ -2,7 +2,7 @@
   "name": "preview-math-print",
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
-  "version": "1.0.16",
+  "version": "1.0.17",
   "publisher": "markdown-pmp",
   "license": "MIT",
   "engines": {
@@ -211,7 +211,7 @@
       "properties": {
         "Markdown-PMP.preview.usePmpForAllFiles": {
           "type": "boolean",
-          "default": false,
+          "default": true,
           "description": "%setting.preview.usePmpForAllFiles%",
           "scope": "window",
           "order": 0
@@ -525,7 +525,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.cjs",
-    "package": "pnpm run build && vsce package --no-dependencies --allow-missing-repository --out \"../output/Markdown PMP (Preview-Math-Print)-1.0.16.vsix\"",
+    "package": "pnpm run build && vsce package --no-dependencies --allow-missing-repository --out \"../output/Markdown PMP (Preview-Math-Print)-1.0.17.vsix\"",
     "build:l10n": "node scripts/localization-catalog.mjs"
   },
   "dependencies": {

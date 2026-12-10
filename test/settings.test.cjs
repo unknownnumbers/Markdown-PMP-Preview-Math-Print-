@@ -42,7 +42,7 @@ function fixture(current = {}, legacy = {}) {
   return { settings: getSettings(vscode, resource), writes };
 }
 
-test("Only Markdown-PMP settings are contributed, with the original defaults and scopes", () => {
+test("Only Markdown-PMP settings are contributed, with the documented defaults and scopes", () => {
   assert.equal(SETTINGS_SECTION, "Markdown-PMP");
   assert.ok(
     Object.keys(properties).every((key) => key.startsWith("Markdown-PMP.")),
@@ -54,7 +54,7 @@ test("Only Markdown-PMP settings are contributed, with the original defaults and
   assert.equal(properties["Markdown-PMP.largePreview.enabled"].scope, "window");
   assert.equal(
     properties["Markdown-PMP.preview.usePmpForAllFiles"].default,
-    false,
+    true,
   );
   assert.equal(
     properties["Markdown-PMP.preview.usePmpForAllFiles"].scope,

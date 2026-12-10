@@ -35,7 +35,8 @@ html.pmp-themed:not(.pmp-fonts-ready) body {
 }
 #pmp-tools,
 #pmp-find,
-#pmp-message {
+#pmp-message,
+#pmp-loading {
   font: 13px var(--vscode-font-family, sans-serif);
 }
 #pmp-tools {
@@ -62,7 +63,8 @@ html.pmp-themed:not(.pmp-fonts-ready) body {
   box-shadow: 0 2px 8px #0003;
 }
 #pmp-find[hidden],
-#pmp-message[hidden] {
+#pmp-message[hidden],
+#pmp-loading[hidden] {
   display: none;
 }
 #pmp-tools button,
@@ -90,7 +92,8 @@ html.pmp-themed:not(.pmp-fonts-ready) body {
 #pmp-count {
   white-space: nowrap;
 }
-#pmp-message {
+#pmp-message,
+#pmp-loading {
   position: fixed;
   bottom: 12px;
   left: 50%;

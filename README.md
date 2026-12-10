@@ -4,7 +4,7 @@
 
 ## English
 
-Markdown PMP adds reading themes, offline math and HTML / PDF / PNG / JPEG export to VS Code's built-in Markdown preview. Body fonts for the three PMP themes and math fonts are included.
+Markdown PMP provides Markdown preview, reading themes, offline math and HTML / PDF / PNG / JPEG export in VS Code. Body fonts for the three PMP themes and math fonts are included.
 
 ### Getting started
 
@@ -17,9 +17,9 @@ Command menus and setting descriptions use English. Export forms and messages fo
 
 ### Large documents
 
-With `Markdown-PMP.largePreview.enabled` enabled (the default), VS Code's preview buttons, preview commands and existing shortcuts automatically open continuous preview for Markdown files with at least 256,000 characters. Smaller files keep the native preview.
+`Markdown-PMP.preview.usePmpForAllFiles` defaults to `true`. VS Code's Markdown preview buttons, commands and shortcuts open PMP preview for files of any size. Small preview tabs show the filename alone. Large preview tabs use the `Long Preview-` prefix.
 
-Set `Markdown-PMP.preview.usePmpForAllFiles` to `true` to use PMP preview for small files as well. This setting defaults to `false` and takes priority over `Markdown-PMP.largePreview.enabled`. Small preview tabs show the filename alone; large ones keep the `Long Preview-` prefix. Changing these settings also updates previews opened through VS Code's preview buttons and commands.
+Set `Markdown-PMP.preview.usePmpForAllFiles` to `false` to use the native preview for small files. With `Markdown-PMP.largePreview.enabled` enabled, files with at least 256,000 characters or 4,000 lines still use PMP continuous preview. Changing these settings also updates previews opened through VS Code's preview buttons and commands.
 
 Content loads automatically as you scroll, keeping the page responsive for long lists and tables. **Find / Ctrl+F** searches the whole document, and **Headings** jumps between sections. The editor and preview follow each other's scrolling, controlled by VS Code's `markdown.preview.scrollPreviewWithEditor` and `markdown.preview.scrollEditorWithPreview` settings. Exports include the whole document.
 
@@ -156,7 +156,7 @@ pnpm run package
 
 ## Traditional Chinese
 
-Markdown PMP 為 VS Code 原生 Markdown 預覽提供閱讀主題、離線公式, 以及 HTML/PDF/PNG/JPEG 匯出. 三套 PMP 主題的正文字型與數學字型均已內含.
+Markdown PMP 在 VS Code 提供 Markdown 預覽、閱讀主題、離線公式和 HTML/PDF/PNG/JPEG 匯出. 三套 PMP 主題的正文字型與數學字型均已內含.
 
 ### 開始使用
 
@@ -169,9 +169,9 @@ Markdown PMP 為 VS Code 原生 Markdown 預覽提供閱讀主題、離線公式
 
 ### 大檔案
 
-`Markdown-PMP.largePreview.enabled` 預設開啟. 透過 VS Code 的預覽按鈕、預覽命令或原有快捷鍵開啟時, 達到 256,000 字元的 Markdown 檔案自動使用連續預覽; 小檔案維持原生預覽.
+`Markdown-PMP.preview.usePmpForAllFiles` 預設為 `true`. 透過 VS Code 的預覽按鈕、命令或快捷鍵開啟時, 各種大小的 Markdown 檔案都使用 PMP 預覽. 小檔案標籤只顯示檔名, 大檔案保留 `長預覽-` 前綴.
 
-將 `Markdown-PMP.preview.usePmpForAllFiles` 設為 `true`, 小檔案也會使用 PMP 預覽. 此設定預設為 `false`, 優先於 `Markdown-PMP.largePreview.enabled`. 小檔案標籤僅顯示檔名, 大檔案保留 `長預覽-` 前綴. 變更這些設定也會切換透過 VS Code 預覽按鈕與命令開啟的預覽.
+將 `Markdown-PMP.preview.usePmpForAllFiles` 設為 `false`, 小檔案會使用原生預覽. 若 `Markdown-PMP.largePreview.enabled` 保持開啟, 達到 256,000 字元或 4,000 行的檔案仍使用 PMP 連續預覽. 變更設定也會切換透過 VS Code 預覽按鈕與命令開啟的預覽.
 
 內容隨捲動自動載入, 讓長列表與大表格保持順暢. **Find/Ctrl+F** 搜尋全文, **Headings** 可跳至各節. 編輯器與預覽會互相隨動, 沿用 VS Code 的 `markdown.preview.scrollPreviewWithEditor` 和 `markdown.preview.scrollEditorWithPreview` 設定. 匯出仍包含全文.
 
@@ -308,7 +308,7 @@ pnpm run package
 
 ## Simplified Chinese
 
-Markdown PMP 为 VS Code 原生 Markdown 预览提供阅读主题、离线公式, 以及 HTML/PDF/PNG/JPEG 导出. 三套 PMP 主题的正文字体与数学字体均已内含.
+Markdown PMP 在 VS Code 提供 Markdown 预览、阅读主题、离线公式和 HTML/PDF/PNG/JPEG 导出. 三套 PMP 主题的正文字体与数学字体均已内含.
 
 ### 开始使用
 
@@ -321,9 +321,9 @@ Markdown PMP 为 VS Code 原生 Markdown 预览提供阅读主题、离线公式
 
 ### 大文件
 
-`Markdown-PMP.largePreview.enabled` 默认开启. 通过 VS Code 的预览按钮、预览命令或原有快捷键打开时, 达到 256,000 字符的 Markdown 文件自动使用连续预览; 小文件保持原生预览.
+`Markdown-PMP.preview.usePmpForAllFiles` 默认为 `true`. 通过 VS Code 的预览按钮、命令或快捷键打开时, 各种大小的 Markdown 文件都使用 PMP 预览. 小文件标签只显示文件名, 大文件保留 `长预览-` 前缀.
 
-将 `Markdown-PMP.preview.usePmpForAllFiles` 设为 `true`, 小文件也会使用 PMP 预览. 此设置默认为 `false`, 优先于 `Markdown-PMP.largePreview.enabled`. 小文件标签只显示文件名, 大文件保留 `长预览-` 前缀. 更改这些设置也会切换通过 VS Code 预览按钮与命令打开的预览.
+将 `Markdown-PMP.preview.usePmpForAllFiles` 设为 `false`, 小文件会使用原生预览. 若 `Markdown-PMP.largePreview.enabled` 保持开启, 达到 256,000 字符或 4,000 行的文件仍使用 PMP 连续预览. 更改设置也会切换通过 VS Code 预览按钮与命令打开的预览.
 
 内容随滚动自动加载, 让长列表与大表格保持流畅. **Find/Ctrl+F** 搜索全文, **Headings** 可跳转到各节. 编辑器与预览会互相随动, 沿用 VS Code 的 `markdown.preview.scrollPreviewWithEditor` 和 `markdown.preview.scrollEditorWithPreview` 设置. 导出仍包含全文.
 
